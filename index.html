@@ -93,13 +93,64 @@ header.appbar {
   justify-content: center; align-items: flex-end; padding: 10px; z-index: 40;
 }
 .modal {
-  background: var(--card); border-radius: 18px 18px 0 0;
-  overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-  width: 100%; max-width: 760px;
-  max-height: 92vh;
-  display: flex; flex-direction: column;
+  background: var(--card);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+
+  width: 100%;
+  max-width: 760px;
+
+  height: auto;
+  max-height: min(90dvh, 850px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Модальные окна остаются в пределах экрана, прокручивается их содержимое. */
+.modal-back { position: fixed; inset: 0; overflow: hidden; }
+.modal > div[style*="border-bottom"] { position: sticky; top: 0; z-index: 5; background: var(--card); }
+.send-order-buttons {
+  position: static;
+  z-index: auto;
+  background: var(--card);
+  padding: 10px 0 4px;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+#closeBooking {
+  position: static; z-index: auto;
+  flex-shrink: 0; background: var(--bg) !important;
+  box-shadow: 0 -8px 18px rgba(0,0,0,.04);
+}
+
+.modal-scroll {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.modal-footer {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid #eee;
+  position: relative;
+  z-index: 20;
+}
+
+.modal-footer button {
+  width: 100%;
+  min-height: 46px;
 }
 
 .modal-photo {
@@ -215,12 +266,16 @@ header.appbar {
 #scrollToTopBtn.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
 @media screen and (max-width: 600px) {
-  .modal {
-    max-width: 100%; width: 100%;
-    border-bottom-left-radius: 0; border-bottom-right-radius: 0;
-    max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  }
+.modal {
+  max-width: 100%;
+  width: 100%;
+  max-height: 90dvh;
+  overflow: hidden;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
   .modal-body { padding: 16px; }
+  .modal { max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .modal-photo { width: 100%; min-height: 220px; background-size: contain; }
   .deliveryBtn, button { font-size: 15px; padding: 12px; }
   .fav-item img { width: 56px; height: 56px; }
@@ -256,7 +311,7 @@ header.appbar {
     max-height: 92vh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 100px;
+    padding-bottom: 24px;
   }
 
   .grid { padding: 0 12px; }
@@ -309,6 +364,115 @@ header.appbar {
 .order-item { background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
 .order-item .buttons { display: flex; gap: 8px; margin-top: 8px; }
 .clear-history { width: 100%; padding: 12px; background: var(--bg); border: 1px solid var(--muted); border-radius: 10px; cursor: pointer; color: var(--dark); margin-top: 16px; }
+/* Кнопки отправки заказа */
+.send-order-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.send-order-buttons button {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#sendTelegram {
+  background: #229ED9;
+}
+
+#sendMax {
+  background: #5965F5;
+}
+
+.max-icon {
+  font-size: 19px;
+  font-weight: 800;}
+.delivery-section {
+  margin-top: 20px;
+}
+
+.delivery-title {
+  margin-bottom: 8px;
+  color: var(--dark);
+}
+
+.delivery-options {
+  display: flex;
+  gap: 10px;
+}
+
+.delivery-section label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+#deliveryAddress {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+#deliveryInfo {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+/* Мобильное окно товара: прокрутка описания отдельно, действия всегда видны */
+#modalCard {
+  display: flex;
+  flex-direction: column;
+  height: min(90dvh, 850px);
+  max-height: 90dvh;
+  overflow: hidden;
+  position: relative;
+}
+#modalCard .modal-photo {
+  width: 100%;
+  min-height: 210px;
+  height: 28vh;
+  max-height: 300px;
+  flex: 0 0 auto;
+}
+#productModalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  scroll-behavior: smooth;
+}
+#modalCard .product-modal-footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 30;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  background: var(--card);
+  box-shadow: 0 -5px 16px rgba(0,0,0,.08);
+}
+#modalCard .product-modal-footer button { min-height: 48px; }
+#modalCard .share-btn-header { z-index: 35; }
+@media (max-width: 600px) {
+  #modalCard { height: 90dvh; max-height: 90dvh; }
+  #modalCard .modal-photo { min-height: 190px; height: 25vh; }
+  #productModalBody { padding-bottom: 18px; }
+}
 </style>
 </head>
 <body>
@@ -405,52 +569,31 @@ header.appbar {
 <!-- Модальное окно товара -->
 <div class="modal-back" id="modalBack">
   <div class="modal" id="modalCard">
-    <div style="position:relative; display:flex; flex-wrap:wrap">
-      <div class="share-btn-header" id="shareBtnHeader" title="Поделиться">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M12 16V3"/>
-          <path d="M8 7l4-4 4 4"/>
-          <path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
-        </svg>
+    <div class="share-btn-header" id="shareBtnHeader" title="Поделиться">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 16V3"/><path d="M8 7l4-4 4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>
+      </svg>
+    </div>
+    <div class="modal-photo" id="modalPhoto"></div>
+    <div class="modal-body" id="productModalBody">
+      <h2 class="name" id="modalName" style="margin:0 0 6px 60px;font-family:'Playfair Display'"></h2>
+      <div class="meta" id="modalGender" style="margin-bottom:10px;color:#777; margin-left:60px;"></div>
+      <div class="notes" id="modalNotes" style="font-size:14px;color:#555;line-height:1.4; margin-left:60px;"></div>
+      <div id="mlChoice" style="margin-top:18px;display:block">
+        <div id="priceBlock" style="margin-top:10px;font-size:20px;font-weight:700;color:var(--accent)">Выберите объём</div>
+        <div style="margin-bottom:8px;color:#888;font-size:13px;margin-top:8px;">Доступный объём:</div>
+        <div class="ml-choose" id="mlOptions" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ml">7</button><button class="ml">15</button><button class="ml">30</button><button class="ml">50</button><button class="ml">100</button>
+        </div>
       </div>
-
-      <div class="modal-photo" id="modalPhoto"></div>
-      <div class="modal-body" style="flex:1">
-        <h2 class="name" id="modalName" style="margin:0 0 6px 60px;font-family:'Playfair Display'"></h2>
-        <div class="meta" id="modalGender" style="margin-bottom:10px;color:#777; margin-left:60px;"></div>
-        <div class="notes" id="modalNotes" style="font-size:14px;color:#555;line-height:1.4; margin-left:60px;"></div>
-
-        <div id="mlChoice" style="margin-top:18px;display:block">
-          <div id="priceBlock" style="margin-top:10px;font-size:20px;font-weight:700;color:var(--accent)">
-            Выберите объём
-          </div>
-          <div style="margin-bottom:8px;color:#888;font-size:13px;margin-top:8px;">Доступный объём:</div>
-          <div class="ml-choose" id="mlOptions" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ml">7</button>
-            <button class="ml">15</button>
-            <button class="ml">30</button>
-            <button class="ml">50</button>
-            <button class="ml">100</button>
-          </div>
-        </div>
-
-        <div id="qualityBlock" style="margin-top:16px; display:none;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">
-            Цена зависит от линейки и концентрации парфюмерных масел:
-          </div>
-          <div id="qualityOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-        </div>
-
-        <div style="margin-top:24px;">
-          <button id="addFavBtn" style="width:100%; padding:14px; border:0; cursor:pointer; border-radius:10px; font-weight:600; background:var(--dark); color:#fff;">
-            Добавить в набор
-          </button>
-        </div>
-
-        <button id="closeModal" style="margin-top:12px; width:100%; padding:12px; background:#eee; border:0; border-radius:10px; cursor:pointer; font-weight:600;">
-          Закрыть
-        </button>
+      <div id="qualityBlock" style="margin-top:16px; display:none;">
+        <div style="font-size:13px;color:#888;margin-bottom:6px;">Цена зависит от линейки и концентрации парфюмерных масел:</div>
+        <div id="qualityOptions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
+    </div>
+    <div class="modal-footer product-modal-footer">
+      <button id="addFavBtn" style="width:100%; padding:14px; border:0; cursor:pointer; border-radius:10px; font-weight:600; background:var(--dark); color:#fff;">Добавить в набор</button>
+      <button id="closeModal" style="margin-top:10px; width:100%; padding:12px; background:#eee; border:0; border-radius:10px; cursor:pointer; font-weight:600;">Закрыть</button>
     </div>
   </div>
 </div>
@@ -508,13 +651,56 @@ header.appbar {
       </div>
     </div>
 
-    <div style="margin-top:20px;color:#555;font-size:14px;">Способ доставки:</div>
-    <div style="display:flex;gap:10px;margin-top:8px">
-      <button class="deliveryBtn" data-type="Курьер по Москве">🚚 Курьер</button>
-      <button class="deliveryBtn" data-type="Яндекс ПВЗ">📦 Яндекс ПВЗ</button>
-    </div>
+    <div class="delivery-section">
 
-    <button id="sendOrder" style="width:100%;margin-top:28px;padding:14px;border:0;cursor:pointer">Отправить менеджеру</button>
+  <div class="delivery-title">
+    Способ доставки:
+  </div>
+
+  <div class="delivery-options">
+    <button class="deliveryBtn" data-type="Курьер">
+      🚚 Курьер
+    </button>
+
+    <button class="deliveryBtn" data-type="Яндекс ПВЗ">
+      📦 Яндекс ПВЗ
+    </button>
+
+    <button class="deliveryBtn" data-type="Самовывоз">
+      🏠 Самовывоз
+    </button>
+  </div>
+
+  <label for="deliveryAddress">
+    Адрес доставки:
+  </label>
+
+  <input
+    id="deliveryAddress"
+    type="text"
+    placeholder="Город, улица, дом или адрес ПВЗ"
+  />
+
+  <div id="deliveryInfo">
+    Выберите доставку и укажите адрес.
+  </div>
+
+</div>
+
+<div class="send-order-buttons">
+  <button id="sendTelegram">
+    <svg viewBox="0 0 24 24" width="22" height="22"
+         fill="currentColor" aria-hidden="true">
+      <path d="M21.8 3.2 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.5l-5-1.6c-1.1-.3-1.1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.2 1.2z"/>
+    </svg>
+    Отправить в Telegram
+  </button>
+
+  <button id="sendMax">
+    <span class="max-icon">M</span>
+    Отправить в MAX
+  </button>
+</div>
 
     <button id="closeBooking" style="margin-top:12px;width:100%;padding:12px;background:var(--bg);border:0;border-radius:10px;cursor:pointer;color:var(--dark)">Отмена</button>
   </div>
@@ -523,14 +709,12 @@ header.appbar {
 <!-- Модальное окно поддержки -->
 <div class="modal-back" id="supportBack">
   <div class="modal" id="supportModal" style="max-width:380px;padding:20px;text-align:center;">
-    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Служба поддержки</h3>
+    <h3 style="margin-top:0;font-family:'Playfair Display';font-size:22px;">Подбор аромата</h3>
     <p style="color:#666;font-size:15px;line-height:1.5;">
-      Наш менеджер готов помочь с выбором или оформлением заказа.
+      Не знаете, какой аромат выбрать? Мы подберём аромат под ваши предпочтения. Также поможем с заказом и ответим на вопросы.
     </p>
-    <p style="color:var(--accent);font-size:14px;margin-bottom:20px;font-weight:600;">
-      Нажав кнопку, вы перейдёте в наш Telegram-чат.
-    </p>
-    <button id="openTelegram" style="width:100%;padding:14px;border:0;cursor:pointer;background:#0088cc !important;">Написать в поддержку</button>
+    <button id="openTelegram" style="width:100%;padding:14px;border:0;cursor:pointer;background:#0088cc !important;">Написать в Telegram</button>
+    <button id="openMaxSupport" style="width:100%;padding:14px;border:0;cursor:pointer;background:#5965F5;color:#fff;border-radius:10px;margin-top:10px;">Написать в MAX</button>
     <button id="closeSupport" style="width:100%;padding:12px;background:var(--bg);border:0;border-radius:10px;cursor:pointer;font-size:15px;margin-top:10px;color:var(--dark)">Отмена</button>
   </div>
 </div>
@@ -668,7 +852,7 @@ header.appbar {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
       <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a4 4 0 01-4 4H7l-4 3V7a4 4 0 014-4h10a4 4 0 014 4z"/>
     </svg>
-    Поддержка
+    Подбор аромата
   </div>
 </div>
 
@@ -691,7 +875,7 @@ const catalog = [
       "middle": "герань, фиалка, жасмин",
       "base": "ваниль, кардамон, сандал, перец, гваяк, пачули"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -704,7 +888,7 @@ priceCategory: 605,
       "base": "амбра, пачули"
     },
 "hit":"true",
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -716,7 +900,7 @@ priceCategory: 605,
       "middle": "лаванда",
       "base": "лакричник, сандал, амбра, пачули, ветивер"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -728,7 +912,7 @@ priceCategory: 605,
       "middle": "миндаль, специи",
       "base": "кедр, мускус, сладкая вата, сухофрукты"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -767,7 +951,7 @@ priceCategory: 880,
       "middle": "красные водоросли",
       "base": "ветивер, мускус, белая амбра"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -791,7 +975,7 @@ priceCategory: 880,
       "middle": "мускатный орех, корица, табак, имбирь, герань",
       "base": "карамель, мокко, ваниль, кумарин, пихтовый бальзам, маршмеллоу, сахар, пачули"
     },
-     "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -803,7 +987,7 @@ priceCategory: 605,
       "middle": "амбра, кашемировое дерево",
       "base": "мускус, светлое дерево, ветивер, ладан"
     },
-     "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -815,7 +999,7 @@ priceCategory: 605,
       "middle": "пралине, малина, ваниль, цветочные ноты",
       "base": "кипарис, гималайский кедр"
     },
-     "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -827,7 +1011,7 @@ priceCategory: 605,
       "middle": "чёрный виноград, виноградные листья",
       "base": "джем из красных фруктов, белый мускус, ваниль из мадагаскара"
     },
-     "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -839,7 +1023,7 @@ priceCategory: 605,
       "middle": "жасмин, ирис",
       "base": "пачули, мускус, ваниль"
     },
-     "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+     "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -863,7 +1047,7 @@ priceCategory: 880,
       "middle": "взбитые сливки, мёд, чёрная смородина, слива, цветочные ноты",
       "base": "мороженое, ваниль, белый мускус"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -900,7 +1084,7 @@ priceCategory: 880,
       "middle": "египетский жасмин, вирджинский кедр",
       "base": "серая амбра, древесные ноты, мускус, ambroxan, кашмеран"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -912,7 +1096,7 @@ priceCategory: 605,
       "middle": "корень ириса, жасмин, лотос",
       "base": "ваниль, розовая глазурь, пачули"
     },
- "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+ "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -924,7 +1108,7 @@ priceCategory: 605,
       "middle": "пион, лотос, магнолия",
       "base": "мускус, махагони, амбра"
     },
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -936,7 +1120,7 @@ priceCategory: 605,
       "middle": "жасмин, цветок апельсина, цветок ночного цереуса, роза",
       "base": "ваниль, бобы тонка, майсурское сандаловое дерево"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -948,7 +1132,7 @@ priceCategory: 605,
       "middle": "ветивер, лаванда",
       "base": "лабданум, кедр"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -960,7 +1144,7 @@ priceCategory: 605,
       "middle": "корица, элеми",
       "base": "кожа, амбра"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -972,7 +1156,7 @@ priceCategory: 605,
       "middle": "чай, пион, цвет персика",
       "base": "мускус, амбра, вирджинский кедр"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -984,7 +1168,7 @@ priceCategory: 605,
       "middle": "жасмин самбак, пион, водяная лилия, роза, гедион",
       "base": "белый мускус, светлое дерево, пачули, amberwood, ваниль"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -996,7 +1180,7 @@ priceCategory: 605,
       "middle": "ландыш",
       "base": "мускус, сандал, ваниль, пачули, гелиотроп"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1008,7 +1192,7 @@ priceCategory: 605,
       "middle": "жасмин, роза",
       "base": "ваниль, мускус, корень ириса, ветивер"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1020,7 +1204,7 @@ priceCategory: 605,
       "middle": "сандал, цветок апельсина",
       "base": "ваниль, кашмеран, древесные ноты"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1032,7 +1216,7 @@ priceCategory: 605,
       "middle": "жасмин, африканский апельсиновый цвет, лотос",
       "base": "ваниль, сандал, пачули, вирджинский кедр"
     },
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1058,7 +1242,7 @@ priceCategory: 880,
       "base": "амброксан, ветивер, кедр"
     },
 "hit":true,
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1094,7 +1278,7 @@ priceCategory: 880,
       "middle": "",
       "base": "амброксан, жасмин, ирис, Iso E Super"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1106,7 +1290,7 @@ priceCategory: 605,
       "middle": "пряности, корица, кориандр",
       "base": "табак, уд, ладан, сандал, пачули, бензоин, ваниль, кедр"
     },
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1118,7 +1302,7 @@ priceCategory: 605,
       "middle": "",
       "base": "цеталокс"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1130,7 +1314,7 @@ priceCategory: 605,
       "middle": "имбирь, мускатный орех, жасмин, дыня",
       "base": "ладан, амбра, кедр, сандал, пачули, Amberwood, лабданум"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
 
@@ -1143,8 +1327,10 @@ priceCategory: 605,
       "middle": "вишня, слива, турецкая роза, жасмин самбак",
       "base": "ваниль, бобы тонка, корица, перуанский бальзам, сандал, бензоин, гвоздика, кедр, пачули, ветивер"
     },
-   "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+   "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Clive Christian - Jump Up and Kiss Me Hedonistic",
@@ -1168,7 +1354,7 @@ priceCategory: 880,
       "middle": "амбра",
       "base": "нероли"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1180,7 +1366,7 @@ priceCategory: 605,
       "middle": "сандал, пачули",
       "base": "ваниль, мёд"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1192,7 +1378,7 @@ priceCategory: 605,
       "middle": "ладан, опопонакс, амбра, лабданум",
       "base": "агаровое дерево (уд), кожа, сандал, пачули"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1205,7 +1391,7 @@ priceCategory: 605,
       "middle": "индийский тубероза, нарцисс",
       "base": "янтарь, кедр"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1218,7 +1404,7 @@ priceCategory: 605,
       "middle": "тёмный шоколад, кофе, миндаль, сахарный тростник",
       "base": "карамель, сандал, гелиотроп"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1233,6 +1419,8 @@ priceCategory: 605,
     },
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Creed - Aventus",
@@ -1244,7 +1432,7 @@ priceCategory: 880,
       "base": "дубовый мох, амбра, мускус, ваниль"
     },
 "hit": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1257,7 +1445,7 @@ priceCategory: 605,
       "middle": "марокканская роза, турецкая роза, классическая роза",
       "base": "пачули, сандал, мох, кедр, мускус, кашмировое дерево, киприол, амбра, ваниль"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1270,7 +1458,7 @@ priceCategory: 605,
       "middle": "пачули, жасмин",
       "base": "табак, мадагаскарская ваниль, амбра, сандаловое дерево, гваяк, белый мускус, ветивер"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1283,7 +1471,7 @@ priceCategory: 605,
       "middle": "лаванда, болгарская роза, гвоздика (пряность), ямайский перец, корень ириса, жасмин",
       "base": "кедр, белый мускус, ветивер, бобы тонка"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1296,7 +1484,7 @@ priceCategory: 605,
       "middle": "ваниль, цветочные ноты",
       "base": "абсолют ванили, Ultravanil, бобы тонка, сандал"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1309,7 +1497,7 @@ priceCategory: 605,
       "middle": "гелиотроп, ветивер, цветок апельсина",
       "base": "Ambrofix, Georgywood"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1323,7 +1511,7 @@ priceCategory: 605,
       "base": "минеральные ноты, замша, Akigalawood, мускус, кедр, пачули"
     },
 "hit": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1336,7 +1524,7 @@ priceCategory: 605,
       "middle": "апельсиновый цвет, Georgywood™",
       "base": "Akigalawood™, мускус, Ambrofix™"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1351,8 +1539,6 @@ priceCategory: 605,
     },
     "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Tom Ford - Cherry Smoke",
@@ -1379,8 +1565,8 @@ priceCategory: 880,
    "prices": {
       "7": [605, 770],
       "15": [1210, 1430],
-      "30": [2475, 2750],
-      "50": [3435, 5040],
+      "30": [2723, 2750],
+      "50": [3779, 5040],
       "100": [5445, 8800]},
 priceCategory: 605,
     },
@@ -1393,9 +1579,11 @@ priceCategory: 605,
       "middle": "бобы тонка, цветок ананаса, жасмин",
       "base": "ваниль, пачули"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Ormonde Jayne - Montabaco Intensivo",
@@ -1406,7 +1594,7 @@ priceCategory: 605,
       "middle": "чай, гедион, фиалка, роза, магнолия",
       "base": "табак, Iso E Super, мох, замша, сандал, серая амбра, бобы тонка"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1419,7 +1607,7 @@ priceCategory: 605,
       "middle": "имбирь, цитрон, корица, кардамон, роза",
       "base": "пачули, ветивер, дубовый мох, Ambroxan, эвернил, мускус, сандал, бобы тонка"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1432,7 +1620,7 @@ priceCategory: 605,
       "middle": "гелиотроп, ром, коньяк, давана, жасмин",
       "base": "сандал, бензоин, кашмеран, ваниль, бобы тонка, лабданум, стиракс, пачули, ветивер"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1445,7 +1633,7 @@ priceCategory: 605,
       "middle": "чёрный чай",
       "base": "чёрная амбра, мускус, дубовый мох"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1483,7 +1671,7 @@ priceCategory: 880,
       "middle": "лакричник, уд, кедр",
       "base": "ваниль, травы, мускус"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1496,7 +1684,7 @@ priceCategory: 605,
       "middle": "кедр, корень ириса",
       "base": "амбра, древесные ноты, пачули"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1509,7 +1697,7 @@ priceCategory: 605,
       "middle": "жасмин, флердоранж",
       "base": "мускус, амбра"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -1521,7 +1709,7 @@ priceCategory: 605,
       "middle": "ветивер",
       "base": "кашемировое дерево, мускус"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1534,7 +1722,7 @@ priceCategory: 605,
       "middle": "цветочные ноты",
       "base": "мускус, ваниль"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1547,7 +1735,7 @@ priceCategory: 605,
       "middle": "ладан, грецкий орех, бессмертник, киви, мёд, опопонакс, кофе, сандал, роза, цветок апельсина, жасмин",
       "base": "кожа, бензоин, уд, амбра, сандал, бобы тонка, дубовый мох, ваниль, мускус"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1560,7 +1748,7 @@ priceCategory: 605,
       "middle": "лаванда, апельсиновый цвет, жасмин",
       "base": "ваниль, кедр, амбра, мускус"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1573,9 +1761,11 @@ priceCategory: 605,
       "middle": "ирис, роза, чёрная смородина, персик",
       "base": "мускус, пачули"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Byredo - Bal d'Afrique",
@@ -1586,9 +1776,11 @@ priceCategory: 605,
       "middle": "цикламен, жасмин, фиалка",
       "base": "ветивер, амбра, мускус, кедр"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Xerjoff - Erba Gold",
@@ -1599,7 +1791,7 @@ priceCategory: 605,
       "middle": "дыня, груша, зелёное яблоко, корица, кардамон из Гватемалы, гвоздика (пряность)",
       "base": "белый мускус, мадагаскарская ваниль, амбра, древесные ноты"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1612,7 +1804,7 @@ priceCategory: 605,
       "middle": "герань, корица, яблоко, гвоздика (пряность)",
       "base": "пачули, ваниль, мускус, лабданум, кедр, дубовый мох"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1625,7 +1817,7 @@ priceCategory: 605,
       "middle": "ваниль, какао, бобы тонка, цветочный аккорд",
       "base": "сухофрукты, древесные ноты"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1675,9 +1867,11 @@ priceCategory: 880,
       "middle": "ароматические специи",
       "base": "мускус, амбра, древесные ноты"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
+    weekDiscount: 10,
+    discountLabel: "-10%"
   },
   {
     "name": "Orto Parisi - Brutus",
@@ -1688,7 +1882,7 @@ priceCategory: 605,
       "middle": "лаванда, герань, роза",
       "base": "пачули, кедр, мускус, амбра, лабданум, дубовый мох"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1701,7 +1895,7 @@ priceCategory: 605,
       "middle": "зелёный чай, чёрная смородина",
       "base": "мускус, сандал, гальбанум, петитгрейн"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1752,7 +1946,7 @@ priceCategory: 880,
       "middle": "амбретта, амилсалицилат, мох, жасмин",
       "base": "Iso E Super, cetalox, helvetolide, ambrettolide"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1792,10 +1986,8 @@ priceCategory: 880,
       "base": "ваниль, пралине, сандал, засахарённый миндаль"
     },
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
 },
   {
     "name": "La Sultane de Saba - Ambre Vanille Patchouli",
@@ -1808,7 +2000,7 @@ weekDiscount: 10,           // Аромат недели
     },
 "hit": true,
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1837,8 +2029,6 @@ priceCategory: 880,
 "new": true,
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Louis Vuitton - Symphony",
@@ -1877,7 +2067,7 @@ priceCategory: 880,
       "middle": "озон, амбра, фиалка, жасмин, роза",
       "base": "мускус, сандал, берёза, уд"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1902,7 +2092,7 @@ priceCategory: 880,
       "middle": "ананас, пачули, марокканский жасмин",
       "base": "берёза, мускус, дубовый мох, Ambroxan, кедр"
     },
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1916,7 +2106,7 @@ priceCategory: 605,
       "base": "тубероза, нарцисс"
     },
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -1933,8 +2123,6 @@ priceCategory: 605,
 "hit": true,
    "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
     "name": "Roja Parfums - Elysium Pour Homme",
@@ -1973,7 +2161,7 @@ priceCategory: 880,
     },
 "new": true,
 "hit": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
 
   },
@@ -2045,7 +2233,7 @@ priceCategory: 880,
     "base": "абсолют ванили, серая амбра, орхидея, табак"
   },
 "new": true,
-  "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+  "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
 },
  {
@@ -2098,7 +2286,7 @@ priceCategory: 880,
     "base": "виноград, красное вино"
   },
   "new": true,
-  "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+  "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
   },
   {
@@ -2126,8 +2314,6 @@ priceCategory: 880,
     "new": true,
  "prices": { "7": 880, "15": 1650, "30": 3240, "50": 5040, "100": 8800 },
 priceCategory: 880,
-weekDiscount: 10,           // Аромат недели
-  discountLabel: "-10%"
   },
   {
   "name": "Givenchy - Irresistible",
@@ -2139,7 +2325,7 @@ weekDiscount: 10,           // Аромат недели
       "base": "мускус, вирджинский кедр"
     },
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -2166,7 +2352,7 @@ priceCategory: 880,
       "base": "кожа, пачули, ваниль, мускус"
     },
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -2180,7 +2366,7 @@ priceCategory: 605,
       "base": "взбитые сливки, черное дерево, махагони"
     },
 "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -2233,7 +2419,7 @@ priceCategory: 880,
       "base": "ваниль, белый мускус"
     },
     "new": true,
-    "prices": { "7": 605, "15": 1210, "30": 2475, "50": 3435, "100": 5445 },
+    "prices": { "7": 605, "15": 1210, "30": 2723, "50": 3779, "100": 5445 },
 priceCategory: 605,
  
   },
@@ -2792,7 +2978,6 @@ function addToFav(item) {
     ml: mlText,
     price: finalPrice,
     originalPrice: originalPrice,        // для зачёркивания
-    discountLabel: item.discountLabel || null,
     aromas: item.aromas || [],
     preorder: !!item.preorder
   });
@@ -2841,7 +3026,6 @@ favs.forEach(cartItem => {
     ...cartItem,
     price: finalPrice,
     originalPrice: originalPrice,
-    discountLabel: discountLabel
   });
 });
 
@@ -2996,197 +3180,207 @@ document.getElementById('disagreeSuggest').onclick = () => {
   document.getElementById('suggestButtons').style.display = "none";
 };
 
-function calculateTotal() {
-  const favs = readFavs();
+function getDeliveryInfo() {
+  const address = (document.getElementById("deliveryAddress")?.value || "").trim();
+  const normalized = address.toLowerCase().replace(/ё/g, "е");
+  const isMoscow = /(^|[^а-я])москва([^а-я]|$)/i.test(normalized);
 
-  let totalSum = 0;           // общая сумма к оплате
-  let promoBase = 0;          // база для промокода (только безакционные товары)
-  let actionDiscount = 0;     // сумма скидок по акциям (3% и 10%)
-
-  favs.forEach(item => {
-    const price = Number(item.price);
-    totalSum += price;
-
-    // Если у товара была акционная скидка (originalPrice существует)
-    if (item.originalPrice) {
-      actionDiscount += (Number(item.originalPrice) - price);
-    } 
-    // Иначе — этот товар участвует в промокоде
-    else if (!item.name.startsWith('AromaBox') &&
-             !item.name.startsWith('Набор') &&
-             !item.name.startsWith('Discovery')) {
-      promoBase += price;
-    }
+  // Города Московской области: Яндекс ПВЗ в них стоит 200 ₽.
+  // Проверяем отдельные слова, чтобы не было совпадений внутри других слов.
+  const moscowRegionCities = [
+    "абрамцево", "апрелевка", "балашиха", "белоозерский", "бронницы", "верея",
+    "видное", "волоколамск", "воскресенск", "высоковск", "голицын", "дедовск",
+    "дзержинский", "дмитров", "долгопрудный", "домодедово", "дрезна", "егорьевск",
+    "жуковский", "зарайск", "звенигород", "ивантеевка", "истра", "кашира", "клин",
+    "коломна", "королев", "котельники", "красноармейск", "красногорск", "краснозаводск",
+    "краснознаменск", "кубинка", "куровское", "лесной городок", "лобня", "лосино-петровский",
+    "луховицы", "лыткарино", "люберцы", "можайск", "мытищи", "нахабино", "наро-фоминск",
+    "ногинск", "одинцово", "озеры", "орехово-зуево", "павловский посад", "пересвет",
+    "подольск", "протвино", "пушкино", "пущино", "раменское", "реутов", "руза",
+    "сергиев посад", "серпухов", "солнечногорск", "старая купавна", "ступино", "талдом",
+    "фрязино", "химки", "хотьково", "чехов", "шатура", "шаховская", "щелково",
+    "электрогорск", "электросталь", "электроугли"
+  ];
+  const isMoscowRegionByName = moscowRegionCities.some(city => {
+    const escaped = city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^а-я])" + escaped + "([^а-я]|$)", "i").test(normalized);
   });
+  const isMoscowRegion = /московская\s+область|подмосковье|(^|[^а-я])мо([^а-я]|$)/i.test(normalized) || isMoscowRegionByName;
 
-  // === Промокод ===
-  let promoDiscount = 0;
-  let promoText = "";
+  let fee = null;
+  let description = "Стоимость рассчитает менеджер";
+  let feeKnown = false;
 
-  const promo = bookPromo.value.trim().toLowerCase();
-
-  const promoList = {
-    "babays":    { percent: 10, text: "Скидка BABAYS 10%" },
-    "staff":     { percent: 15, text: "Скидка сотрудника 15%" },
-    "сотрудник": { percent: 15, text: "Скидка сотрудника 15%" },
-      "black":     { percent: 5,  text: "Скидка black 5%" },
-  "na001":     { percent: 10, text: "Скидка 10%" }
-    // Добавляй новые промокоды сюда
-  };
-
-  if (promoList[promo]) {
-    promoDiscount = Math.round(promoBase * (promoList[promo].percent / 100));
-    promoText = promoList[promo].text + `: −${promoDiscount} ₽`;
+  if (chosenDelivery === "Самовывоз") {
+    return { fee: 0, feeKnown: true, description: "Самовывоз — без оплаты доставки", address: "Дом Пушкина, улица Колотушкина" };
   }
+  if (!chosenDelivery) description = "Сначала выберите способ доставки";
+  else if (!address) description = "Укажите город и адрес доставки";
+  else if (chosenDelivery === "Курьер" && isMoscow) {
+    fee = 500; feeKnown = true; description = "500 ₽";
+  } else if (chosenDelivery === "Яндекс ПВЗ" && (isMoscow || isMoscowRegion)) {
+    fee = 200; feeKnown = true; description = "200 ₽";
+  } else if (chosenDelivery === "Курьер" && isMoscowRegion) {
+    description = "Стоимость курьерской доставки по Московской области рассчитает менеджер";
+  }
+  return { fee, feeKnown, description, address };
+}
 
-  const final = totalSum - promoDiscount;
+function getOrderTotals() {
+  const favs = readFavs();
+  let totalSum = 0, promoBase = 0, actionDiscount = 0;
+  favs.forEach(item => {
+    const price = Number(item.price) || 0;
+    totalSum += price;
+    if (item.originalPrice) actionDiscount += Math.max(0, Number(item.originalPrice) - price);
+    else if (!/^(AromaBox|Набор|Discovery)/i.test(item.name || "")) promoBase += price;
+  });
+  const promo = (bookPromo.value || "").trim().toLowerCase();
+  const promoList = {
+    babays: { percent: 10, text: "Скидка BABAYS 10%" },
+    staff: { percent: 15, text: "Скидка сотрудника 15%" },
+    "сотрудник": { percent: 15, text: "Скидка сотрудника 15%" },
+    black: { percent: 5, text: "Скидка black 5%" },
+    na001: { percent: 10, text: "Скидка 10%" }
+  };
+  const promoDiscount = promoList[promo] ? Math.round(promoBase * promoList[promo].percent / 100) : 0;
+  const delivery = getDeliveryInfo();
+  const goodsTotal = totalSum - promoDiscount;
+  const payable = goodsTotal + (delivery.feeKnown ? delivery.fee : 0);
+  return { favs, totalSum, actionDiscount, promo, promoDiscount, promoPercent: promoList[promo]?.percent || 0, promoText: promoList[promo]?.text || "", delivery, goodsTotal, payable };
+}
 
-  // === Отображение ===
+function calculateTotal() {
+  const t = getOrderTotals();
   const sumLine = document.getElementById("sumLine");
   const discountLine = document.getElementById("discountLine");
   const finalPriceEl = document.getElementById("finalPrice");
-
-  let discountHTML = "";
-
-  if (actionDiscount > 0) {
-    discountHTML += `Скидка по акции: <b style="color:#189618">−${actionDiscount} ₽</b><br>`;
-  }
-  if (promoDiscount > 0) {
-    discountHTML += promoText;
-  }
-
-  // Сумма товаров
   sumLine.style.display = "block";
-  sumLine.innerHTML = `Сумма товаров: <b id="sumPrice" style="color:var(--dark)">${totalSum} ₽</b>`;
-
-  // Блок скидок
-  if (discountHTML) {
-    discountLine.style.display = "block";
-    discountLine.innerHTML = discountHTML;
-  } else {
-    discountLine.style.display = "none";
+  sumLine.innerHTML = `Сумма товаров: <b id="sumPrice" style="color:var(--dark)">${t.totalSum} ₽</b>`;
+  const discounts = [];
+  if (t.actionDiscount > 0) discounts.push(`Скидка по акции: <b style="color:#189618">−${t.actionDiscount} ₽</b>`);
+  if (t.promoDiscount > 0) discounts.push(`${t.promoText}: −${t.promoDiscount} ₽`);
+  discountLine.style.display = discounts.length ? "block" : "none";
+  discountLine.innerHTML = discounts.join("<br>");
+  const deliveryInfoEl = document.getElementById("deliveryInfo");
+  const addressInputEl = document.getElementById("deliveryAddress");
+  const addressLabelEl = document.querySelector('label[for="deliveryAddress"]');
+  const isPickup = chosenDelivery === "Самовывоз";
+  if (deliveryInfoEl) {
+    deliveryInfoEl.style.display = isPickup ? "none" : "block";
+    deliveryInfoEl.textContent = "Стоимость доставки: " + t.delivery.description;
   }
-
-  finalPriceEl.textContent = `${final} ₽`;
+  if (addressInputEl) addressInputEl.style.display = isPickup ? "none" : "block";
+  if (addressLabelEl) addressLabelEl.style.display = isPickup ? "none" : "block";
+  finalPriceEl.textContent = `${t.goodsTotal} ₽`;
+  const totalLabel = finalPriceEl.parentElement;
+  if (totalLabel) totalLabel.firstChild.textContent = "Предварительная стоимость без учета доставки: ";
 }
-sendOrder.onclick = () => {
-  const favs = readFavs();
-  if (!favs.length) return alert("Добавьте товар");
-  if (!bookName.value.trim()) return alert("Введите имя");
-  if (!chosenDelivery) return alert("Выберите доставку");
 
+function buildOrderMessage() {
+  const t = getOrderTotals();
+  if (!t.favs.length) { alert("Добавьте товар в корзину"); return null; }
+  if (!bookName.value.trim()) { alert("Введите имя"); return null; }
+  if (!chosenDelivery) { alert("Выберите способ доставки"); return null; }
+  if (!t.delivery.address) { alert("Укажите адрес доставки"); return null; }
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const now = new Date();
   const date = now.toLocaleDateString("ru-RU");
   const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-
-  let sum = 0;
-  favs.forEach(item => sum += Number(item.price));
-
-  const promo = bookPromo.value.trim().toLowerCase();
-  let discount = 0;
-  let discountText = "";
-
-  const discountBase = favs.reduce((acc, item) => {
-    if (!item.name.startsWith('AromaBox') && !item.name.startsWith('Набор') && !item.name.startsWith('Discovery')) {
-      acc += Number(item.price);
-    }
-    return acc;
-  }, 0);
-
- if (promo === "staff" || promo === "сотрудник") {
-  discount = Math.round(discountBase * 0.15);
-  discountText = discount > 0 ? `🎟 Скидка сотрудника 15%: −${discount} ₽\n` : "";
-
-} else if (promo === "babays") {
-  discount = Math.round(discountBase * 0.1);
-  discountText = discount > 0 ? `🎟 Скидка (BABAYS): −${discount} ₽\n` : "";
-
-} else if (promo === "na001") {
-  discount = Math.round(discountBase * 0.1);
-  discountText = discount > 0 ? `🎟 Промокод NA001 (10%): −${discount} ₽\n` : "";
-}
-  const final = sum - discount;
-
-  let orderList = '';
-favs.forEach((f, i) => {
-  let volDisplay = f.ml || '—';                     // берём объём как есть
-
-  // Если объём — чистое число (7, 15, 30...), добавляем " мл"
-  if (/^\d+$/.test(volDisplay)) {
-    volDisplay += ' мл';
-  }
-
-  let preorderText = '';
-  if (f.preorder === true) {
-    preorderText = ' предзаказ';
-  }
-
-  let itemText = `${i + 1}. ${f.name} (${volDisplay}${preorderText}) — ${f.price} ₽\n`;
-  orderList += itemText;
-
-  if (f.name.startsWith('AromaBox') && f.aromas && f.aromas.length > 0) {
-    f.aromas.forEach((aroma, j) => {
-      orderList += `  - ${j + 1}. ${aroma}\n`;
-    });
-  }
-});
-
-  const giftText = "\n🎁 Комплимент  ";
-
-  let priceText = `💳 Предварительная стоимость: ${final} ₽`;
-
-  if (discount > 0) {
-    priceText = `💰 Сумма: ${sum} ₽\n${discountText}\n${priceText}`;
-  }
-
-  const text = encodeURIComponent(
-` БРОНЬ ЗАКАЗА №${orderId}
-  Babays Perfume  ${date} • ${time}
-
-🛍 Состав заказа:
-${orderList}${giftText}
-
-━━━━━━━━━━━━━━
-${priceText}
-━━━━━━━━━━━━━━
-
-👤 Имя: ${bookName.value}
-🚚 Доставка: ${chosenDelivery}`
-  );
-
-  // === НОВОЕ: СОХРАНЕНИЕ ЗАКАЗА ===
+  const orderList = t.favs.map((f, i) => {
+    let vol = f.ml || "—";
+    if (/^\d+$/.test(String(vol))) vol += " мл";
+    let line = `${i + 1}. ${f.name} (${vol}${f.preorder === true ? " предзаказ" : ""}) — ${f.price} ₽`;
+    if (f.aromas?.length) line += "\n" + f.aromas.map((a,j) => `   - ${j+1}. ${a}`).join("\n");
+    return line;
+  }).join("\n");
+  const promoLine = t.promoDiscount > 0
+    ? `🎟 Промокод ${t.promo.toUpperCase()} (${t.promoPercent}%): −${t.promoDiscount} ₽\n`
+    : "";
+  const giftLine = giftBlock && giftBlock.style.display !== "none" ? "🎁 Комплимент\n\n" : "";
+  let deliveryLine;
+  if (chosenDelivery === "Самовывоз") deliveryLine = "🚚 Доставка: Самовывоз";
+  else if (chosenDelivery === "Курьер" && /москва/i.test(t.delivery.address)) deliveryLine = "🚚 Доставка: Курьер по Москве — 500 ₽";
+  else if (chosenDelivery === "Яндекс ПВЗ" && t.delivery.feeKnown) deliveryLine = "🚚 Доставка: Яндекс ПВЗ — 200 ₽";
+  else deliveryLine = `🚚 Доставка: ${chosenDelivery}`;
+  const fullOrderSum = t.delivery.feeKnown ? t.payable : t.goodsTotal;
+  const isPickup = chosenDelivery === "Самовывоз";
+  const priceDetails = isPickup
+    ? ""
+    : `\n💳 Предварительная стоимость без учета доставки: ${t.goodsTotal} ₽\n━━━━━━━━━━━━━━`;
+  const pickupDetails = isPickup ? "\n📍 Самовывоз" : `\n${deliveryLine}\n📍 Адрес: ${t.delivery.address}`;
+  const message = `БРОНЬ ЗАКАЗА №${orderId}\n  Babays Perfume  ${date} • ${time}\n\n🛍 Состав заказа:\n${orderList}\n\n${giftLine}━━━━━━━━━━━━━━\n💰 Сумма: ${fullOrderSum}₽\n${promoLine}${t.actionDiscount > 0 ? `🏷 Скидка по акции: −${t.actionDiscount} ₽\n` : ""}━━━━━━━━━━━━━━${priceDetails}\n\n👤 Имя: ${bookName.value.trim()}${pickupDetails}`;
   const order = {
-    orderId: orderId,
-    date: date,
-    time: time,
-    items: favs.map(item => ({
-      name: item.name,
-      img: item.img,
-      ml: item.ml,
-      price: item.price,
-      aromas: item.aromas || []
-    })),
-    total: sum,
-    discount: discount,
-    final: final,
-    name: bookName.value.trim(),
-    delivery: chosenDelivery,
-    promo: promo || null
+    orderId, date, time,
+    items: t.favs.map(item => ({ name:item.name, img:item.img, ml:item.ml, price:item.price, aromas:item.aromas || [] })),
+    total: t.totalSum, totalWithDelivery: t.delivery.feeKnown ? t.payable : null, discount: t.promoDiscount,
+    final: t.delivery.feeKnown ? t.payable : null,
+    goodsTotal: t.goodsTotal, name: bookName.value.trim(),
+    delivery: chosenDelivery, address: t.delivery.address,
+    deliveryFee: t.delivery.feeKnown ? t.delivery.fee : null,
+    deliveryFeeKnown: t.delivery.feeKnown,
+    deliveryDescription: t.delivery.description,
+    promo: t.promo || null
   };
-
-  let orders = readOrders();
+  const orders = readOrders();
   orders.push(order);
   writeOrders(orders);
-  // === КОНЕЦ НОВОГО ===
+  return message;
+}
 
-  window.location.href = `https://t.me/babaysperfume1?text=${text}`;
+const TELEGRAM_MANAGER = "https://t.me/babaysperfume1";
+// Персональная ссылка менеджера MAX.
+const MAX_MANAGER_URL = "https://max.ru/u/f9LHodD0cOJqSPekB6ZLzrnk4q9fkWUrV7dlMVgKplEc0lq40fy0up08YZE";
 
+function finishOrder() {
   localStorage.removeItem(LS_KEY);
   updateFavCount();
-  renderFavs(); 
+  renderFavs();
   bookBack.style.display = "none";
-  bookPromo.value = '';  // очистка промокода
+  bookPromo.value = "";
+}
+
+document.getElementById("sendTelegram").onclick = () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+  window.open(TELEGRAM_MANAGER + "?text=" + encodeURIComponent(message), "_blank", "noopener");
+  finishOrder();
+};
+
+async function copyTextForManager(message) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(message);
+      return true;
+    }
+  } catch (e) {}
+  // Резервный способ работает и в некоторых браузерах/при открытии HTML-файла локально.
+  const field = document.createElement("textarea");
+  field.value = message;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.left = "-9999px";
+  document.body.appendChild(field);
+  field.focus();
+  field.select();
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch (e) {}
+  field.remove();
+  return copied;
+}
+
+document.getElementById("sendMax").onclick = async () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+  const copied = await copyTextForManager(message);
+  const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
+  if (copied) {
+    finishOrder();
+    alert("Текст заказа скопирован. В MAX вставьте его в чат с менеджером и нажмите «Отправить».");
+  } else {
+    alert("Не удалось скопировать текст. Попробуйте ещё раз или отправьте заказ через Telegram.");
+  }
+  if (!maxWindow) alert("Браузер заблокировал открытие MAX. Разрешите всплывающие окна для сайта.");
 };
 
 function goToPage(pageId, filterValue = 'all') {
@@ -3250,8 +3444,15 @@ document.querySelectorAll('.view-all-btn').forEach(btn => {
 });
 
 openTelegram.onclick = () => {
-    supportBack.style.display="none"; 
-    window.open("https://t.me/babaysperfume1", '_blank');
+  window.open(TELEGRAM_MANAGER, "_blank", "noopener");
+};
+document.getElementById("openMaxSupport").onclick = async () => {
+  const message = "Здравствуйте! Помогите, пожалуйста, подобрать аромат. Хочу получить консультацию.";
+  const copied = await copyTextForManager(message);
+  const maxWindow = window.open(MAX_MANAGER_URL, "_blank");
+  if (copied) alert("Сообщение скопировано. В MAX вставьте его в чат с менеджером и отправьте.");
+  else alert("Не удалось скопировать автоматически. Напишите менеджеру в чате MAX вручную.");
+  if (!maxWindow) alert("Браузер заблокировал открытие MAX. Разрешите всплывающие окна для сайта.");
 };
 
 searchInput.oninput = e => {searchQuery = e.target.value; renderCatalog();}
@@ -3261,46 +3462,66 @@ filterSelect.onchange = () => {
   renderCatalog();
 };
 
+let addFavClickLocked = false;
 addFavBtn.onclick = () => {
-  if(currentItem){
-    addToFav(currentItem);
-  }
+  if (addFavClickLocked) return;
+  addFavClickLocked = true;
+  if (currentItem) addToFav(currentItem);
   modalBack.style.display = "none";
+  setTimeout(() => { addFavClickLocked = false; }, 700);
 };
 
 // ==================== ОФОРМЛЕНИЕ ЗАКАЗА ====================
 openBooking.onclick = () => {
-    if (!readFavs().length) return alert("Добавьте товар");
-
-    favBack.style.display = "none";
-    bookBack.style.display = "flex";
-
-    renderFavs();
-    calculateTotal();
-
-    // ←←← ИСПРАВЛЕНИЕ: инициализация кнопок доставки
-    initDeliveryButtons();
+  if (!readFavs().length) return alert("Добавьте товар");
+  favBack.style.display = "none";
+  bookBack.style.display = "flex";
+  renderFavs();
+  chosenDelivery = null;
+  document.querySelectorAll(".deliveryBtn").forEach(btn => btn.classList.remove("selected"));
+  document.getElementById("deliveryAddress").value = "";
+  document.getElementById("deliveryAddress").readOnly = false;
+  document.getElementById("deliveryAddress").style.display = "block";
+  document.getElementById("deliveryInfo").style.display = "block";
+  const addressLabel = document.querySelector('label[for="deliveryAddress"]');
+  if (addressLabel) addressLabel.style.display = "block";
+  if (addressLabel) addressLabel.textContent = "Адрес доставки:";
+  calculateTotal();
+  initDeliveryButtons();
 };
 
 // === ФУНКЦИЯ ДЛЯ РАБОТЫ КНОПОК ДОСТАВКИ ===
 function initDeliveryButtons() {
-    const deliveryBtns = document.querySelectorAll('.deliveryBtn');
-    
-    deliveryBtns.forEach(btn => {
-        btn.onclick = () => {
-            // Снимаем выделение со всех кнопок
-            deliveryBtns.forEach(b => b.classList.remove('selected'));
-            
-            // Выделяем нажатую
-            btn.classList.add('selected');
-            
-            // Сохраняем выбранный способ
-            chosenDelivery = btn.dataset.type;
-            
-            console.log('✅ Выбрана доставка:', chosenDelivery);
-        };
-    });
+  const deliveryBtns = document.querySelectorAll('.deliveryBtn');
+
+  deliveryBtns.forEach(btn => {
+    btn.onclick = () => {
+      deliveryBtns.forEach(b =>
+        b.classList.remove('selected')
+      );
+
+      btn.classList.add('selected');
+      chosenDelivery = btn.dataset.type;
+      const addressInput = document.getElementById("deliveryAddress");
+      const addressLabel = document.querySelector('label[for="deliveryAddress"]');
+      if (chosenDelivery === "Самовывоз") {
+        addressInput.value = "Дом Пушкина, улица Колотушкина";
+        addressInput.readOnly = true;
+        if (addressLabel) addressLabel.textContent = "Адрес самовывоза:";
+      } else {
+        addressInput.readOnly = false;
+        if (addressLabel) addressLabel.textContent = "Адрес доставки:";
+        if (addressInput.value === "Дом Пушкина, улица Колотушкина") addressInput.value = "";
+      }
+      calculateTotal();
+    };
+  });
 }
+
+document.getElementById("deliveryAddress").addEventListener(
+  "input",
+  calculateTotal
+);
 
 function makeModalClosable(back,btn){
   btn.onclick=()=>back.style.display="none";
@@ -3314,7 +3535,7 @@ makeModalClosable(document.getElementById("aromaBoxBack"), document.getElementBy
 makeModalClosable(document.getElementById("ordersBack"), document.getElementById("closeOrders"));
 
 const sliderImages = [
-    "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/b69c4c678cb089142d9d101eb96d3e3102064e20/images/catalog/photo_2026-03-07_20-44-23.jpg",
+    "https://raw.githubusercontent.com/veronikakor326-cpu/BabaysPerfume/e6b426090ffb016b071787cb2c123ee3d6f67a42/images/catalog/%D0%AD%D0%BB%D0%B5%D0%B3%D0%B0%D0%BD%D1%82%D0%BD%D0%B0%D1%8F%20%D1%83%D0%BF%D0%B0%D0%BA%D0%BE%D0%B2%D0%BA%D0%B0%20Babays%20Perfume.png",
     "https://i.imgur.com/qCpLDJi.jpeg",
     "https://i.imgur.com/YK9EegY.jpeg",
 ];
@@ -3499,7 +3720,6 @@ function addToFavFromHistory(item, skipNotification = false) {
     ml: ml,
     price: finalPrice,
     originalPrice: originalPrice,
-    discountLabel: discountLabel,
     aromas: item.aromas || null
   };
 
@@ -3511,42 +3731,42 @@ function addToFavFromHistory(item, skipNotification = false) {
   }
 }
 // Уведомление при добавлении товара(ов) в корзину
+let addedToastTimer = null;
+let lastAddedToastText = "";
+let lastAddedToastAt = 0;
 function showAddedNotification(name = null) {
-  const notif = document.createElement('div');
-  notif.style.cssText = `
-    position: fixed; 
-    top: 90px; 
-    left: 50%; 
-    transform: translateX(-50%);
-    background: #b3873a; 
-    color: white; 
-    padding: 16px 24px; 
-    border-radius: 14px;
-    font-size: 16px; 
-    font-weight: 600; 
-    box-shadow: 0 8px 25px rgba(179,135,58,0.4);
-    z-index: 10000; 
-    text-align: center; 
-    min-width: 260px;
-    opacity: 0;
-    transition: all 0.4s ease;
-  `;
+  const message = name
+    ? (String(name).includes("добавлен") || String(name).includes("добавлены")
+        ? String(name) : `${name} добавлен в корзину ✓`)
+    : "Товары добавлены в корзину ✓";
 
-  notif.textContent = name 
-    ? `${name} добавлен в корзину ✓` 
-    : `Товары добавлены в корзину ✓`;
+  const now = Date.now();
+  // Защита от повторного срабатывания одного и того же нажатия на мобильных устройствах.
+  if (message === lastAddedToastText && now - lastAddedToastAt < 1200) return;
+  lastAddedToastText = message;
+  lastAddedToastAt = now;
 
-  document.body.appendChild(notif);
-
-  // Появление
-  setTimeout(() => notif.style.opacity = '1', 10);
-
-  // Исчезновение
-  setTimeout(() => {
-    notif.style.opacity = '0';
-    notif.style.transform = 'translateX(-50%) translateY(-15px)';
-    setTimeout(() => notif.remove(), 500);
-  }, 2200);
+  let notif = document.getElementById("addedToCartToast");
+  if (!notif) {
+    notif = document.createElement("div");
+    notif.id = "addedToCartToast";
+    notif.style.cssText = `
+      position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%); background: #b3873a; color: white;
+      padding: 14px 20px; border-radius: 14px; font-size: 16px;
+      font-weight: 600; line-height: 1.35; box-shadow: 0 8px 25px rgba(179,135,58,.35);
+      z-index: 10050; text-align: center; width: max-content; max-width: calc(100vw - 32px);
+      opacity: 0; transition: opacity .2s ease;
+      pointer-events: none;
+    `;
+    document.body.appendChild(notif);
+  }
+  notif.textContent = message;
+  notif.style.opacity = "1";
+  clearTimeout(addedToastTimer);
+  addedToastTimer = setTimeout(() => {
+    notif.style.opacity = "0";
+  }, 1800);
 }
 function renderOrderDetails(order) {
   document.getElementById("orderDetailsId").textContent = order.orderId;
